@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>CLAP - 환자 관리 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #235689 0%, #1e4771 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .patient-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .patient-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .patient-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+        
+        .patient-id {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #235689;
+            margin-bottom: 10px;
+        }
+        
+        .patient-info {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            color: #555;
+        }
+        
+        .patient-info span {
+            font-size: 0.95em;
+        }
+        
+        .view-button {
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .view-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        
+        .api-info {
+            background: #f0f4ff;
+            border-left: 4px solid #235689;
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 8px;
+        }
+        
+        .api-info h3 {
+            color: #235689;
+            margin-bottom: 10px;
+        }
+        
+        .api-info code {
+            background: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #e74c3c;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 CLAP</h1>
+            <p>전산화 언어 기능 선별 검사 시스템</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">
+                Kotlin Spring Boot ↔️ Python FastAPI 연동 데모
+            </p>
+        </div>
+        
+        <div class="content">
+            <h2 style="margin-bottom: 20px; color: #333;">환자 목록</h2>
+            
+            <div class="patient-grid" th:if="${!patients.isEmpty()}">
+                <div class="patient-card" th:each="patient : ${patients}">
+                    <div class="patient-id" th:text="${patient.patient_id}">P001</div>
+                    <div class="patient-info">
+                        <span>이름:</span>
+                        <strong th:text="${patient.patient_name}">홍길동</strong>
+                    </div>
+                    <div class="patient-info">
+                        <span>나이:</span>
+                        <strong th:text="${patient.age} + '세'">65세</strong>
+                    </div>
+                    <div class="patient-info">
+                        <span>성별:</span>
+                        <strong th:text="${patient.sex == '0' ? '남성' : '여성'}">남성</strong>
+                    </div>
+                    <a th:href="@{/patient/{id}(id=${patient.patient_id})}" style="text-decoration: none;">
+                        <button class="view-button">
+                            상세보기 →
+                        </button>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="empty-state" th:if="${patients.isEmpty()}">
+                <h3>😕 환자 데이터가 없습니다</h3>
+                <p>FastAPI 서버가 실행 중인지 확인해주세요.</p>
+            </div>
+            
+            <div class="api-info">
+                <h3>📡 연동 정보</h3>
+                <p><strong>FastAPI 서버:</strong> <code>http://localhost:8000/api/v1</code></p>
+                <p><strong>Kotlin 서버:</strong> <code>http://localhost:8080</code></p>
+                <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                    이 페이지의 데이터는 Kotlin 서버가 FastAPI에서 실시간으로 가져온 것입니다.
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

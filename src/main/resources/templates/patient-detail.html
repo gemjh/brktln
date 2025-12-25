@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>환자 상세 - CLAP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #235689 0%, #1e4771 100%);
+            color: white;
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .back-button {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        
+        .back-button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .patient-info-box {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .patient-info-box h2 {
+            color: #235689;
+            margin-bottom: 20px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .assessments-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .assessment-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .assessment-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .assessment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .assessment-type {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #235689;
+        }
+        
+        .assessment-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .detail-item {
+            font-size: 0.95em;
+            color: #555;
+        }
+        
+        .view-scores-button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .view-scores-button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1 th:text="${patient.patient_name} + ' 님의 검사 기록'">환자 상세</h1>
+                <p style="opacity: 0.9; margin-top: 5px;">환자 ID: <span th:text="${patient.patient_id}">P001</span></p>
+            </div>
+            <a href="/" style="text-decoration: none;">
+                <button class="back-button">← 목록으로</button>
+            </a>
+        </div>
+        
+        <div class="content">
+            <div class="patient-info-box">
+                <h2>환자 정보</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">환자 ID</span>
+                        <span class="info-value" th:text="${patient.patient_id}">P001</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">이름</span>
+                        <span class="info-value" th:text="${patient.patient_name}">홍길동</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">나이</span>
+                        <span class="info-value" th:text="${patient.age} + '세'">65세</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">성별</span>
+                        <span class="info-value" th:text="${patient.sex == '0' ? '남성' : '여성'}">남성</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="assessments-section">
+                <h2>검사 기록 목록</h2>
+                
+                <div th:if="${!assessments.isEmpty()}">
+                    <div class="assessment-card" th:each="assessment : ${assessments}">
+                        <div class="assessment-header">
+                            <span class="assessment-type" th:text="${assessment.assess_type}">CLAP-A</span>
+                            <span style="color: #999; font-size: 0.9em;">
+                                회차: <strong th:text="${assessment.order_num}">1</strong>
+                            </span>
+                        </div>
+                        
+                        <div class="assessment-details">
+                            <div class="detail-item">
+                                📅 검사일자: <strong th:text="${assessment.assess_date}">2024-01-15</strong>
+                            </div>
+                            <div class="detail-item">
+                                🏥 의뢰기관: <strong th:text="${assessment.request_org}">충북대병원</strong>
+                            </div>
+                            <div class="detail-item">
+                                👨‍⚕️ 검사자: <strong th:text="${assessment.assess_person}">김검사</strong>
+                            </div>
+                        </div>
+                        
+                        <a th:href="@{/patient/{pid}/assessment/{orderNum}(pid=${patient.patient_id}, orderNum=${assessment.order_num})}" 
+                           style="text-decoration: none;">
+                            <button class="view-scores-button">
+                                점수 확인하기 →
+                            </button>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="empty-state" th:if="${assessments.isEmpty()}">
+                    <h3>😕 검사 기록이 없습니다</h3>
+                    <p>이 환자의 검사 기록이 아직 없습니다.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
